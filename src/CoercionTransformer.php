@@ -23,7 +23,6 @@ class CoercionTransformer implements TransformerInterface
         ]);
     }
 
-
     public function canTransform(mixed $subject, string|null $type = null): bool
     {
         if (!$this->resolver->canTransform($subject, $type)) {

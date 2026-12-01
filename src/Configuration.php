@@ -3,6 +3,8 @@
 namespace Phrity\Config;
 
 use Phrity\Util\AccessorTrait;
+use Phrity\Util\Transformer\Type;
+use Phrity\Util\Transformer\TransformerInterface;
 
 class Configuration implements ConfigurationInterface
 {
@@ -20,7 +22,6 @@ class Configuration implements ConfigurationInterface
     public function __construct(object|array $config = [])
     {
         $this->config = (object)$this->normalize($config);
-        $this->accessorTransformer = new CoercionTransformer();
     }
 
     /**
@@ -88,6 +89,7 @@ class Configuration implements ConfigurationInterface
                 return $this->normalize($value);
             }, $data);
         }
+        $data = $this->transform($data, Type::ARRAY);
         $changed = (object)[];
         array_walk($data, function (mixed $value, string $key) use ($changed) {
             $key = strtolower($key);
@@ -98,6 +100,7 @@ class Configuration implements ConfigurationInterface
 
     protected function merger(object $d1, object $d2): object
     {
+        $d2 = $this->transform($d2, Type::ARRAY);
         $changed = clone $d1;
         array_walk($d2, function (mixed $value, string $key) use ($changed) {
             if (!property_exists($changed, $key) || gettype($value) != gettype($changed->$key) || is_scalar($value)) {
@@ -109,5 +112,13 @@ class Configuration implements ConfigurationInterface
             }
         });
         return $changed;
+    }
+
+    protected function transform(mixed $subject, string|null $type = null): mixed
+    {
+        if ($this->accessorTransformer === null) {
+            $this->accessorTransformer = new CoercionTransformer();
+        }
+        return $this->accessorTransformer->transform($subject, $type);
     }
 }
