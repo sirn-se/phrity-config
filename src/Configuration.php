@@ -3,8 +3,10 @@
 namespace Phrity\Config;
 
 use Phrity\Util\AccessorTrait;
-use Phrity\Util\Transformer\Type;
-use Phrity\Util\Transformer\TransformerInterface;
+use Phrity\Util\Transformer\{
+    TransformerInterface,
+    Type,
+};
 
 class Configuration implements ConfigurationInterface
 {
